@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/InfraMonitor.Application/InfraMonitor.Application.csproj" />
+    <Project Path="src/InfraMonitor.Domain/InfraMonitor.Domain.csproj" />
+    <Project Path="src/InfraMonitor.Infrastructure/InfraMonitor.Infrastructure.csproj" />
+    <Project Path="src/InfraMonitor.Worker/InfraMonitor.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/InfraMonitor.UnitTests/InfraMonitor.UnitTests.csproj" />
+  </Folder>
+</Solution>
