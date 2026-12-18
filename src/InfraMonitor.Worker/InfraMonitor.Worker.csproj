@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>dotnet-InfraMonitor.Worker-c16b38b0-f94e-43d0-9a05-80adfd8c224d</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\InfraMonitor.Domain\InfraMonitor.Domain.csproj" />
+    <ProjectReference Include="..\InfraMonitor.Application\InfraMonitor.Application.csproj" />
+    <ProjectReference Include="..\InfraMonitor.Infrastructure\InfraMonitor.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
