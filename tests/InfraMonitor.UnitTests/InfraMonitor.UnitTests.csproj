@@ -18,4 +18,9 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\InfraMonitor.Domain\InfraMonitor.Domain.csproj" />
+    <ProjectReference Include="..\..\src\InfraMonitor.Application\InfraMonitor.Application.csproj" />
+  </ItemGroup>
+
 </Project>
