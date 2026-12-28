@@ -1,3 +1,4 @@
+// ReSharper disable AccessToDisposedClosure
 using InfraMonitor.Domain.Availability;
 using InfraMonitor.Infrastructure.Availability;
 
@@ -66,6 +67,101 @@ public class InMemoryCheckResultRepositoryTests
         await _repository.AddAsync(CreateResult("router", second: 1), CancellationToken.None);
 
         Assert.Equal([first], results);
+    }
+
+    [Fact]
+    public async Task AddAsync_ParallelWritesToSeveralTargets_KeepsAllResults()
+    {
+        const int writersCount = 10;
+        const int targetsCount = 10;
+        const int resultsPerWriter = 10;
+        
+        using var barrier = new Barrier(writersCount);
+
+        var tasks = Enumerable.Range(0, writersCount).Select(writer => Task.Run(async () =>
+        {
+            barrier.SignalAndWait();
+            
+            for (int i = 0; i < resultsPerWriter; i++)
+            {
+                for (int target = 0; target < targetsCount; target++)
+                {
+                    var result = CreateResult($"{target}", writer * resultsPerWriter + i);
+                    await _repository.AddAsync(result, CancellationToken.None);
+                }
+            }
+        }));
+
+        await Task.WhenAll(tasks);
+
+        for (int target = 0; target < targetsCount; target++)
+        {
+            var targetName = $"{target}";
+            var expected = Enumerable.Range(0, writersCount * resultsPerWriter)
+                .Select(second => CreateResult(targetName, second));
+            var actual = await _repository.GetLastAsync($"{target}", CancellationToken.None);
+
+            Assert.Equal(expected, actual.OrderBy(r => r.CheckedAt));
+        }
+    }
+
+    [Fact]
+    public async Task AddAsync_ParallelWritesOverLimit_KeepsExactly100()
+    {
+        const int writersCount = 10;
+        const int resultsPerWriter = 100;
+
+        using var barrier = new Barrier(writersCount);
+
+        var tasks = Enumerable.Range(0, writersCount).Select(writer => Task.Run(async () =>
+        {
+            barrier.SignalAndWait();
+            
+            for (int i = 0; i < resultsPerWriter; i++)
+            {
+                var result = CreateResult("router", writer * resultsPerWriter + i);
+                await _repository.AddAsync(result, CancellationToken.None);
+            }
+        }));
+
+        await Task.WhenAll(tasks);
+
+        var lastResults = await _repository.GetLastAsync("router", CancellationToken.None);
+
+        Assert.Equal(100, lastResults.Count);
+        Assert.Equal(100, lastResults.Distinct().Count());
+    }
+
+    [Fact]
+    public async Task GetLastAsync_ReadDuringWrites_ReturnsConsistentList()
+    {
+        using var barrier = new Barrier(2);
+
+        var writer = Task.Run(async () =>
+        {
+            barrier.SignalAndWait();
+            
+            for (int i = 0; i < 100000; i++)
+            {
+                var result = CreateResult("router", i);
+                await _repository.AddAsync(result, CancellationToken.None);
+            }
+        });
+
+        var reader = Task.Run(async () =>
+        {
+            barrier.SignalAndWait();
+            
+            for (int i = 0; i < 1000; i++)
+            {
+                var lastResults = await _repository.GetLastAsync("router", CancellationToken.None);
+                Assert.True(lastResults.Count <= 100);
+                Assert.DoesNotContain(null, lastResults);
+                Assert.Equal(lastResults.OrderBy(l => l.CheckedAt), lastResults);
+            }
+        });
+
+        await Task.WhenAll(writer, reader);
     }
 
     private static CheckResult CreateResult(string targetName, int second) =>
