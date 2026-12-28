@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\InfraMonitor.Domain\InfraMonitor.Domain.csproj" />
     <ProjectReference Include="..\..\src\InfraMonitor.Application\InfraMonitor.Application.csproj" />
+    <ProjectReference Include="..\..\src\InfraMonitor.Infrastructure\InfraMonitor.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
