@@ -11,7 +11,7 @@ public class TargetState
     {
         if (result.TargetName != TargetName)
         {
-            throw new ArgumentException($"Check result belongs to target '{TargetName}', but this state is for '{result.TargetName}'.", nameof(result));
+            throw new ArgumentException($"Check result belongs to target '{result.TargetName}', but this state is for '{TargetName}'.", nameof(result));
         }
 
         if (limit < 1)
